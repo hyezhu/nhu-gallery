@@ -9,6 +9,14 @@ export const acts = [
   { id: "bloom", numeral: "IV", title: ["The", "Bloom"], line: "Nothing she carried up was the thing she went down for." }
 ];
 
+// One piece of music per act — all public-domain recordings (see footer).
+export const score = {
+  crown: { src: "/audio/act-1-crown.mp3", piece: "Satie — Gnossienne No. 1" },
+  mask: { src: "/audio/act-2-mask.mp3", piece: "Satie — Gnossienne No. 3" },
+  deep: { src: "/audio/act-3-deep.mp3", piece: "Debussy — Clair de lune" },
+  bloom: { src: "/audio/act-4-bloom.mp3", piece: "Satie — Gymnopédie No. 1" }
+};
+
 export const paintings = [
   {
     act: "crown", file: "painting-01.jpg", w: 1570, h: 1600, glow: "#c9a14a",

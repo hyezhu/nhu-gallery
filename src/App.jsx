@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { paintings, acts, N, ROMAN, metaLine, pad } from "./data.js";
+import { paintings, acts, score, N, ROMAN, metaLine, pad } from "./data.js";
 
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -140,7 +140,7 @@ function Hero() {
 /* ---------- Story ---------- */
 function ActCard({ act }) {
   return (
-    <section className="act reveal" id={"act-" + act.id}>
+    <section className="act reveal" id={"act-" + act.id} data-act={act.id}>
       <div className="label">Act {act.numeral}</div>
       <h2 className="act-title">
         <span className="row" data-p>{act.title[0]}</span>
@@ -157,6 +157,7 @@ function Scene({ p, onOpen }) {
     <section
       className={"scene reveal" + (p.n % 2 === 0 ? " flip" : "") + (landscape ? " landscape" : "")}
       data-night={p.n}
+      data-act={p.act}
       style={{ "--glow": p.glow }}
     >
       <div className="scene-numeral" aria-hidden="true" data-p>{ROMAN[p.n - 1]}</div>
@@ -185,7 +186,7 @@ function Story({ onOpen }) {
           {paintings.filter((p) => p.act === act.id).map((p) => <Scene key={p.n} p={p} onOpen={onOpen} />)}
         </div>
       ))}
-      <section className="act epilogue reveal">
+      <section className="act epilogue reveal" data-act="bloom">
         <div className="label">Morning</div>
         <h2 className="act-title">
           <span className="row" data-p>The night is over.</span>
@@ -368,7 +369,7 @@ function Inquire({ message, setMessage }) {
 // Each [data-p] element gets --p: how far its center sits from the middle
 // of the viewport, in viewport-heights (-1 above … 0 centered … 1 below).
 // CSS turns that into parallax, so the motion is tied to the scroll itself.
-function useScrollMotion(setNight) {
+function useScrollMotion(setNight, setAct) {
   useEffect(() => {
     const still = reducedMotion();
     const io = new IntersectionObserver(
@@ -384,6 +385,12 @@ function useScrollMotion(setNight) {
       { rootMargin: "-50% 0px -50% 0px" }
     );
     document.querySelectorAll("[data-night]").forEach((el) => nightIo.observe(el));
+
+    const actIo = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) setAct(e.target.dataset.act); }),
+      { rootMargin: "-50% 0px -50% 0px" }
+    );
+    document.querySelectorAll("[data-act]").forEach((el) => actIo.observe(el));
 
     const story = document.getElementById("story");
     const storyIo = new IntersectionObserver(
@@ -410,12 +417,73 @@ function useScrollMotion(setNight) {
       window.addEventListener("resize", onScroll);
     }
     return () => {
-      io.disconnect(); nightIo.disconnect(); storyIo.disconnect();
+      io.disconnect(); nightIo.disconnect(); actIo.disconnect(); storyIo.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [setNight]);
+  }, [setNight, setAct]);
+}
+
+/* ---------- Score ---------- */
+// One audio element for the whole visit: browsers (iOS especially) only let
+// an element play once a tap has started it, so the piece for a new act is
+// swapped into the same element rather than started on a fresh one.
+const VOLUME = 0.55;
+
+function useScore(on, act) {
+  const audio = useRef(null);
+  const fade = useRef(null);
+
+  useEffect(() => {
+    const ramp = (to, done) => {
+      clearInterval(fade.current);
+      const el = audio.current;
+      fade.current = setInterval(() => {
+        const next = el.volume + Math.sign(to - el.volume) * 0.04;
+        if (Math.abs(to - next) < 0.04) {
+          el.volume = to;
+          clearInterval(fade.current);
+          if (done) done();
+        } else {
+          el.volume = Math.min(1, Math.max(0, next));
+        }
+      }, 50);
+    };
+
+    if (!on) {
+      if (audio.current) ramp(0, () => audio.current.pause());
+      return;
+    }
+    if (!audio.current) {
+      audio.current = new Audio();
+      audio.current.loop = true;
+      audio.current.preload = "auto";
+      audio.current.volume = 0;
+    }
+    const el = audio.current;
+    const src = score[act].src;
+    const start = () => {
+      if (!el.src.endsWith(src)) el.src = src;
+      el.play().then(() => ramp(VOLUME)).catch(() => {});
+    };
+    if (el.src && !el.src.endsWith(src) && !el.paused) ramp(0, start);
+    else start();
+  }, [on, act]);
+
+  // Don't keep playing in a tab nobody is looking at
+  useEffect(() => {
+    const onVis = () => {
+      const el = audio.current;
+      if (!el || !on) return;
+      if (document.hidden) el.pause();
+      else el.play().catch(() => {});
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [on]);
+
+  useEffect(() => () => { clearInterval(fade.current); if (audio.current) audio.current.pause(); }, []);
 }
 
 export default function App() {
@@ -425,8 +493,11 @@ export default function App() {
   const [open, setOpen] = useState(null); // index of the painting in the lightbox
   const [night, setNight] = useState(0); // which night is mid-screen (0 = outside the story)
   const [message, setMessage] = useState("");
+  const [act, setAct] = useState("crown"); // which act's music should be playing
+  const [sound, setSound] = useState(false);
 
-  useScrollMotion(setNight);
+  useScrollMotion(setNight, setAct);
+  useScore(sound, act);
 
   useEffect(() => {
     document.documentElement.classList.toggle("locked", !entered || open !== null);
@@ -435,6 +506,7 @@ export default function App() {
   const enter = useCallback(() => {
     try { sessionStorage.setItem("entered", "1"); } catch { /* private mode */ }
     setEntered(true);
+    setSound(true); // the Yes click is the tap browsers need before audio may start
   }, []);
   const close = useCallback(() => setOpen(null), []);
 
@@ -455,6 +527,11 @@ export default function App() {
         <span className="hud-bar"><span style={{ transform: `scaleY(${(night || 0) / N})` }} /></span>
         <span className="label">{N}</span>
       </div>
+      <button className={"sound" + (sound ? " on" : "")} onClick={() => setSound(!sound)}
+        aria-pressed={sound} title={score[act].piece}>
+        <span className="sound-bars" aria-hidden="true"><i /><i /><i /><i /></span>
+        <span className="label">Sound {sound ? "on" : "off"}</span>
+      </button>
       <main>
         <Hero />
         <Story onOpen={setOpen} />
@@ -466,6 +543,10 @@ export default function App() {
         <span className="label">&copy; 2026 Nhu</span>
         <a className="label" href="https://www.instagram.com/hyezhu" target="_blank" rel="noopener noreferrer">Instagram</a>
         <span className="label">Belgrade, Serbia</span>
+        <span className="footer-music">
+          Music: Satie, Gnossiennes Nos. 1 &amp; 3 (La Pianista) and Gymnopédie No. 1 (Robin Alciatore, Musopen);
+          Debussy, Clair de lune (Laurens Goedhart). Public-domain recordings via Wikimedia Commons.
+        </span>
       </footer>
       {open !== null && <Lightbox idx={open} onNavigate={setOpen} onClose={close} onInquire={inquire} />}
     </>
