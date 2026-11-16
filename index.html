@@ -3,17 +3,29 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nhu — Paintings</title>
+    <title>Nhu — The Fourteen Nights | Paintings</title>
+    <meta name="description" content="The Fourteen Nights: a story told in fourteen original paintings by Nhu. Acrylic on canvas, painted in Belgrade." />
+    <meta name="theme-color" content="#1d1d1d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Nhu — The Fourteen Nights" />
+    <meta property="og:description" content="A story told in fourteen original paintings. Acrylic on canvas." />
+    <meta property="og:image" content="/images/painting-12.jpg" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Jost:wght@300;400&family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet">
+    <style>
+      html,body{background:#1d1d1d;color:#f0f0f0}
+      .static-story{max-width:680px;margin:0 auto;padding:48px 24px;font-family:Georgia,serif;line-height:1.6}
+      .static-story a{color:inherit}
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--static-story--></div>
     <!-- Netlify's build bot only detects forms present in the static HTML,
-         but the real one is rendered client-side by React below. This
-         hidden twin registers the form (name + fields) with Netlify at
-         build time; the React form in Contact posts to it via fetch. -->
+         but the real one is rendered client-side by React. This hidden twin
+         registers the form (name + fields) with Netlify at build time; the
+         React form in Inquire posts to it via fetch. -->
     <form name="contact" data-netlify="true" data-netlify-honeypot="bot-field" hidden>
       <input type="text" name="name" />
       <input type="email" name="email" />
