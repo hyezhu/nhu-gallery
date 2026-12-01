@@ -15,8 +15,8 @@ function staticStory() {
     ).join('')
     return `<section><h2>Act ${a.numeral} — ${esc(a.title.join(' '))}</h2><p>${esc(a.line)}</p>${nights}</section>`
   }).join('')
-  return `<main class="static-story"><h1>The Sixteen Nights</h1>` +
-    `<p>A story in sixteen paintings by Nhu — original works, acrylic on canvas.</p>${body}` +
+  return `<main class="static-story"><h1>The Seventeen Nights</h1>` +
+    `<p>A story in seventeen paintings by Nhu — original works, acrylic on canvas.</p>${body}` +
     `<p>For availability, pricing or commissions, write to Nhu through the inquiry form on this page.</p></main>`
 }
 

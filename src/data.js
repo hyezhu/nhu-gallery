@@ -1,4 +1,4 @@
-// The Sixteen Nights — one fable told across sixteen paintings.
+// The Seventeen Nights — one fable told across seventeen paintings.
 // Order here is story order, not the order they were painted in.
 // w/h are each file's real pixel size so frames never crop the work.
 
@@ -89,6 +89,11 @@ export const paintings = [
     verse: "She remembered a yellow wall, two blue windows, a woman carrying the whole day on one shoulder. Home is a thing you carry."
   },
   {
+    act: "bloom", file: "painting-17.jpg", w: 1350, h: 1650, glow: "#2fc1d0",
+    title: "Birdman", size: "45 × 55 cm", year: "2026",
+    verse: "On the road home she met another who had been crowned — a bird behind two gold blinders, flowers heavy on his head. He had chosen to keep them. A butterfly waited at his feet, patient as morning."
+  },
+  {
     act: "bloom", file: "painting-12.jpg", w: 1315, h: 1600, glow: "#2c74bc",
     title: "She Blooms", size: "40 × 50 cm", year: "",
     verse: "The crown came back as blossoms. They covered her eyes again — but this time she had closed them herself."
@@ -102,7 +107,7 @@ export const paintings = [
 
 export const N = paintings.length;
 
-export const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI"];
+export const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII"];
 
 export const metaLine = (p) => [p.medium, p.size, p.year].filter(Boolean).join(" · ");
 

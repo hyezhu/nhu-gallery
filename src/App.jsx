@@ -120,9 +120,9 @@ function Nav() {
 function Hero() {
   return (
     <section className="hero" id="top">
-      <div className="label hero-eyebrow">A story in sixteen paintings</div>
+      <div className="label hero-eyebrow">A story in seventeen paintings</div>
       <h1 className="hero-title">
-        <span className="row" data-p>The Sixteen</span>
+        <span className="row" data-p>The Seventeen</span>
         <span className="hero-arch" data-p>
           <img src="/images/painting-12.jpg" alt="She Blooms — a face with blossoms where the eyes should be" />
         </span>
@@ -210,7 +210,7 @@ function Collection({ onOpen }) {
       <div className="section-head">
         <div>
           <div className="label">The collection</div>
-          <h2 className="section-title">Sixteen originals</h2>
+          <h2 className="section-title">Seventeen originals</h2>
         </div>
         <div className="slider-nav">
           <button className="btn square" aria-label="Previous paintings" onClick={() => slide(-1)}>
