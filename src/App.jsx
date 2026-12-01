@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  paintings, acts, score, story, N, STORY_N, ROMAN, countWord, storyWord, metaLine, pad,
+  paintings, available, sold, playlist, site, N, countWord, metaLine, pad,
   STATUS, priceLabel, inches, cmDims, contact, buying, cv
 } from "./data.js";
 
@@ -33,8 +33,8 @@ function Intro({ onEnter }) {
 
   useEffect(() => {
     // Only the first things on screen are worth waiting for; the rest of
-    // the paintings load as the story reaches them.
-    const first = [paintings[0].src, paintings[1].src, HERO_IMAGE];
+    // the paintings load as you scroll to them.
+    const first = [paintings[0].src, paintings[1].src, site.heroImage];
     let done = 0;
     let finished = false;
     const finish = () => {
@@ -71,15 +71,15 @@ function Intro({ onEnter }) {
         </>
       ) : (
         <div className="gate">
-          <div className="gate-line">{story.gate[0]}</div>
+          <div className="gate-line">{site.gate[0]}</div>
           <div className="gate-row">
             <button className="btn" onClick={() => enter(true)} autoFocus>With sound</button>
             <Emblem className="gate-emblem" />
             <button className="btn" onClick={() => enter(false)}>In silence</button>
           </div>
-          <div className="gate-line">{story.gate[1]}</div>
+          <div className="gate-line">{site.gate[1]}</div>
           <button className="gate-skip label" onClick={() => enter(false, "collection")}>
-            Skip the story — view the collection &rarr;
+            Go straight to the collection &rarr;
           </button>
         </div>
       )}
@@ -89,7 +89,7 @@ function Intro({ onEnter }) {
 
 /* ---------- Nav ---------- */
 const LINKS = [
-  ["#story", "Story"],
+  ["#works", "Works"],
   ["#collection", "Collection"],
   ["#collecting", "Buying"],
   ["#artist", "Artist"],
@@ -122,44 +122,27 @@ function Nav() {
 }
 
 /* ---------- Hero ---------- */
-const HERO_IMAGE = "/images/painting-14.jpg";
-
 function Hero() {
   return (
     <section className="hero" id="top">
-      <div className="label hero-eyebrow">A story in {storyWord} paintings</div>
+      <div className="label hero-eyebrow">{countWord} original paintings</div>
       <h1 className="hero-title">
-        <span className="row" data-p>{story.title[0]}</span>
+        <span className="row" data-p>{site.title[0]}</span>
         <span className="hero-arch" data-p>
-          <img src={HERO_IMAGE} alt="Flower Crown — a woman in a crown of blossoms, looking up" />
+          <img src={site.heroImage} alt={site.heroAlt} />
         </span>
-        <span className="row low" data-p>{story.title[1]}</span>
+        <span className="row low" data-p>{site.title[1]}</span>
       </h1>
-      <p className="hero-text">
-        {story.lede}
-      </p>
+      <p className="hero-text">{site.lede}</p>
       <div className="hero-actions">
-        <a href="#story" className="btn">Begin the story</a>
-        <a href="#collection" className="btn ghost">View the collection</a>
+        <a href="#works" className="btn">View the works</a>
+        <a href="#collection" className="btn ghost">Browse all at a glance</a>
       </div>
     </section>
   );
 }
 
-/* ---------- Story ---------- */
-function ActCard({ act }) {
-  return (
-    <section className="act reveal" id={"act-" + act.id} data-act={act.id}>
-      <div className="label">Act {act.numeral}</div>
-      <h2 className="act-title">
-        <span className="row" data-p>{act.title[0]}</span>
-        <span className="row low" data-p>{act.title[1]}</span>
-      </h2>
-      <p className="act-line">{act.line}</p>
-    </section>
-  );
-}
-
+/* ---------- Works: one painting per screen, each with its curatorial note ---------- */
 function Availability({ p }) {
   return (
     <span className={"avail is-" + p.status}>
@@ -174,19 +157,18 @@ function Scene({ p, onOpen, onInquire }) {
     <section
       className={"scene reveal" + (p.n % 2 === 0 ? " flip" : "") + (landscape ? " landscape" : "")}
       data-night={p.n}
-      data-act={p.act}
       style={{ "--glow": p.glow }}
     >
-      <div className="scene-numeral" aria-hidden="true" data-p>{ROMAN[p.n - 1]}</div>
+      <div className="scene-numeral" aria-hidden="true" data-p>{pad(p.n)}</div>
       <button className="scene-art" onClick={() => onOpen(p.n - 1)} aria-label={`View ${p.title} larger`}>
         <span className="scene-art-inner" data-p>
           <img src={p.src} alt={`${p.title} — ${metaLine(p)}`} width={p.w} height={p.h} loading="lazy" decoding="async" />
         </span>
       </button>
       <div className="scene-text">
-        <div className="label">Chapter {ROMAN[p.n - 1]}</div>
+        <div className="label">No. {pad(p.n)}</div>
         <h3 className="scene-title">{p.title}</h3>
-        <p className="scene-verse">{p.verse}</p>
+        <p className="scene-verse">{p.note}</p>
         <div className="scene-meta">
           {metaLine(p)} <span className="inches">({inches(p)})</span>
           <Availability p={p} />
@@ -202,22 +184,22 @@ function Scene({ p, onOpen, onInquire }) {
   );
 }
 
-function Story({ onOpen, onInquire }) {
+function Works({ onOpen, onInquire }) {
   return (
-    <div id="story">
-      {acts.map((act) => (
-        <div key={act.id}>
-          <ActCard act={act} />
-          {paintings.filter((p) => p.act === act.id).map((p) => <Scene key={p.n} p={p} onOpen={onOpen} onInquire={onInquire} />)}
-        </div>
-      ))}
-      <section className="act epilogue reveal" data-act="bloom">
-        <div className="label">Epilogue</div>
-        <h2 className="act-title">
-          <span className="row" data-p>{story.ending[0]}</span>
-          <span className="row low" data-p>{story.ending[1]}</span>
-        </h2>
-      </section>
+    <div id="works">
+      {available.map((p) => <Scene key={p.n} p={p} onOpen={onOpen} onInquire={onInquire} />)}
+      {sold.length > 0 && (
+        <>
+          <section className="act sold-head reveal">
+            <div className="label">Sold works</div>
+            <h2 className="act-title">
+              <span className="row" data-p>Now in</span>
+              <span className="row low" data-p>private collections</span>
+            </h2>
+          </section>
+          {sold.map((p) => <Scene key={p.n} p={p} onOpen={onOpen} onInquire={onInquire} />)}
+        </>
+      )}
     </div>
   );
 }
@@ -350,7 +332,7 @@ function Lightbox({ idx, onNavigate, onClose, onInquire }) {
           <WallView p={p} />
         )}
         <figcaption>
-          <div className="label">{p.act ? `Chapter ${ROMAN[idx]}` : "From the studio · Sold"}</div>
+          <div className="label">No. {pad(p.n)}{p.status === "sold" ? " · Sold" : ""}</div>
           <div className="lightbox-title">{p.title}</div>
           <div className="scene-meta">
             {metaLine(p)} <span className="inches">({inches(p)})</span>
@@ -389,7 +371,7 @@ function Artist() {
       </div>
       <div className="artist-text">
         <div className="label">The artist</div>
-        <h2 className="section-title">Emotions, told in color</h2>
+        <h2 className="section-title">Nhu</h2>
         <p>
           I paint in acrylic on canvas. Each piece begins as an abstract emotion — something felt before
           it can be named — and color is the language I choose to tell it in.
@@ -536,7 +518,7 @@ function Newsletter() {
 // Each [data-p] element gets --p: how far its center sits from the middle
 // of the viewport, in viewport-heights (-1 above … 0 centered … 1 below).
 // CSS turns that into parallax, so the motion is tied to the scroll itself.
-function useScrollMotion(setNight, setAct) {
+function useScrollMotion(setNight) {
   useEffect(() => {
     const still = reducedMotion();
     const io = new IntersectionObserver(
@@ -553,18 +535,12 @@ function useScrollMotion(setNight, setAct) {
     );
     document.querySelectorAll("[data-night]").forEach((el) => nightIo.observe(el));
 
-    const actIo = new IntersectionObserver(
-      (entries) => entries.forEach((e) => { if (e.isIntersecting) setAct(e.target.dataset.act); }),
-      { rootMargin: "-50% 0px -50% 0px" }
-    );
-    document.querySelectorAll("[data-act]").forEach((el) => actIo.observe(el));
-
-    const story = document.getElementById("story");
-    const storyIo = new IntersectionObserver(
+    const works = document.getElementById("works");
+    const worksIo = new IntersectionObserver(
       ([e]) => { if (!e.isIntersecting) setNight(0); },
       { rootMargin: "-50% 0px -50% 0px" }
     );
-    storyIo.observe(story);
+    worksIo.observe(works);
 
     let raf = null;
     const els = Array.from(document.querySelectorAll("[data-p]"));
@@ -584,23 +560,24 @@ function useScrollMotion(setNight, setAct) {
       window.addEventListener("resize", onScroll);
     }
     return () => {
-      io.disconnect(); nightIo.disconnect(); actIo.disconnect(); storyIo.disconnect();
+      io.disconnect(); nightIo.disconnect(); worksIo.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [setNight, setAct]);
+  }, [setNight]);
 }
 
-/* ---------- Score ---------- */
+/* ---------- Music ---------- */
 // One audio element for the whole visit: browsers (iOS especially) only let
-// an element play once a tap has started it, so the piece for a new act is
-// swapped into the same element rather than started on a fresh one.
+// an element play once a tap has started it, so each next piece is swapped
+// into the same element rather than started on a fresh one.
 const VOLUME = 0.55;
 
-function useScore(on, act) {
+function useMusic(on) {
   const audio = useRef(null);
   const fade = useRef(null);
+  const [track, setTrack] = useState(0);
 
   useEffect(() => {
     const ramp = (to, done) => {
@@ -617,26 +594,21 @@ function useScore(on, act) {
         }
       }, 50);
     };
-
     if (!on) {
       if (audio.current) ramp(0, () => audio.current.pause());
       return;
     }
     if (!audio.current) {
       audio.current = new Audio();
-      audio.current.loop = true;
       audio.current.preload = "auto";
       audio.current.volume = 0;
+      audio.current.addEventListener("ended", () => setTrack((t) => (t + 1) % playlist.length));
     }
     const el = audio.current;
-    const src = score[act].src;
-    const start = () => {
-      if (!el.src.endsWith(src)) el.src = src;
-      el.play().then(() => ramp(VOLUME)).catch(() => {});
-    };
-    if (el.src && !el.src.endsWith(src) && !el.paused) ramp(0, start);
-    else start();
-  }, [on, act]);
+    const src = playlist[track].src;
+    if (!el.src.endsWith(src)) el.src = src;
+    el.play().then(() => ramp(VOLUME)).catch(() => {});
+  }, [on, track]);
 
   // Don't keep playing in a tab nobody is looking at
   useEffect(() => {
@@ -651,6 +623,7 @@ function useScore(on, act) {
   }, [on]);
 
   useEffect(() => () => { clearInterval(fade.current); if (audio.current) audio.current.pause(); }, []);
+  return playlist[track];
 }
 
 export default function App() {
@@ -660,13 +633,12 @@ export default function App() {
     try { return sessionStorage.getItem("entered") === "1"; } catch { return false; }
   });
   const [open, setOpen] = useState(null); // index of the painting in the lightbox
-  const [night, setNight] = useState(0); // which night is mid-screen (0 = outside the story)
+  const [night, setNight] = useState(0); // which work is mid-screen (0 = outside the works)
   const [message, setMessage] = useState("");
-  const [act, setAct] = useState(acts[0].id); // which act's music should be playing
   const [sound, setSound] = useState(false);
 
-  useScrollMotion(setNight, setAct);
-  useScore(sound, act);
+  useScrollMotion(setNight);
+  const piece = useMusic(sound);
 
   useEffect(() => {
     document.documentElement.classList.toggle("locked", !entered || open !== null);
@@ -693,19 +665,19 @@ export default function App() {
       {!entered && <Intro onEnter={enter} />}
       <Nav />
       <div className={"hud" + (night ? " show" : "")} aria-hidden="true">
-        <span className="label">Chapter</span>
+        <span className="label">Work</span>
         <span className="hud-num">{pad(night || 1)}</span>
-        <span className="hud-bar"><span style={{ transform: `scaleY(${(night || 0) / STORY_N})` }} /></span>
-        <span className="label">{STORY_N}</span>
+        <span className="hud-bar"><span style={{ transform: `scaleY(${(night || 0) / N})` }} /></span>
+        <span className="label">{N}</span>
       </div>
       <button className={"sound" + (sound ? " on" : "")} onClick={() => setSound(!sound)}
-        aria-pressed={sound} title={score[act].piece}>
+        aria-pressed={sound} title={piece.piece}>
         <span className="sound-bars" aria-hidden="true"><i /><i /><i /><i /></span>
         <span className="label">Sound {sound ? "on" : "off"}</span>
       </button>
       <main>
         <Hero />
-        <Story onOpen={setOpen} onInquire={inquire} />
+        <Works onOpen={setOpen} onInquire={inquire} />
         <Collection onOpen={setOpen} onInquire={inquire} />
         <Collecting />
         <Artist />

@@ -135,7 +135,7 @@ main,.footer{position:relative;z-index:1;}
 .hero-title{
   position:relative;display:grid;justify-items:center;
   font-family:var(--display);font-weight:700;text-transform:uppercase;
-  font-size:clamp(40px,10.5vw,190px);line-height:.95;letter-spacing:.005em;
+  font-size:clamp(34px,8vw,150px);line-height:.95;letter-spacing:.005em;
 }
 .hero-title .row{position:relative;z-index:2;transform:translate3d(calc(var(--p) * -9vw),0,0);}
 .hero-title .row.low{margin-top:-.42em;transform:translate3d(calc(var(--p) * 9vw),0,0);}
@@ -179,9 +179,9 @@ main,.footer{position:relative;z-index:1;}
 .act-title .row{transform:translate3d(calc(var(--p) * -16vw),0,0);}
 .act-title .row.low{transform:translate3d(calc(var(--p) * 16vw),0,0);}
 .act-line{margin-top:5vh;max-width:420px;color:var(--ash);font-size:clamp(16px,1.4vw,20px);font-style:italic;}
-.epilogue .act-title,.inquire .act-title{font-size:clamp(34px,7.4vw,128px);line-height:1.02;}
-.epilogue .act-title .row,.inquire .act-title .row{transform:translate3d(calc(var(--p) * -8vw),0,0);}
-.epilogue .act-title .row.low,.inquire .act-title .row.low{transform:translate3d(calc(var(--p) * 8vw),0,0);}
+.epilogue .act-title,.inquire .act-title,.sold-head .act-title{font-size:clamp(34px,7.4vw,128px);line-height:1.02;}
+.epilogue .act-title .row,.inquire .act-title .row,.sold-head .act-title .row{transform:translate3d(calc(var(--p) * -8vw),0,0);}
+.epilogue .act-title .row.low,.inquire .act-title .row.low,.sold-head .act-title .row.low{transform:translate3d(calc(var(--p) * 8vw),0,0);}
 
 /* ---------- Scenes: one painting, one night ---------- */
 .scene{
@@ -390,7 +390,7 @@ main,.footer{position:relative;z-index:1;}
   .wordmark{grid-column:2;}
   .nav-menu{display:block;grid-column:3;}
   .hud{display:none;}
-  .hero-title{font-size:clamp(40px,13.5vw,110px);}
+  .hero-title{font-size:clamp(30px,10vw,90px);}
   .hero-arch{width:min(52vw,240px);}
   .scene{grid-template-columns:1fr;gap:5vh;padding:12vh var(--gutter);}
   .scene.flip .scene-art{order:0;}
@@ -417,3 +417,5 @@ main,.footer{position:relative;z-index:1;}
   .row,.scene-numeral,.scene-art-inner,.hero-arch img,.artist-portrait img{transform:none !important;}
   .scene-numeral{transform:translateY(-50%) !important;}
 }
+
+.sold-head{min-height:70svh;}
