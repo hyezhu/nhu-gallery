@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { paintings, available, sold, site, countWord, metaLine, contact, priceLabel } from './src/data.js'
+import { groups, inGroup, bio, site, countWord, metaLine, contact, priceLabel } from './src/data.js'
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
@@ -13,8 +13,8 @@ function staticWorks() {
     `<p><a href="${p.src}">${esc(p.title)}</a> — ${esc(metaLine(p))} — ${esc(priceLabel(p))}</p></article>`
   return `<main class="static-story"><h1>Nhu — ${esc(site.title.join(' '))}</h1>` +
     `<p>${esc(site.lede)} ${countWord[0].toUpperCase() + countWord.slice(1)} works.</p>` +
-    `<section><h2>Works</h2>${available.map(work).join('')}</section>` +
-    `<section><h2>Sold works</h2>${sold.map(work).join('')}</section>` +
+    groups.map((g) => `<section><h2>${esc(g.label)}</h2>${g.line ? `<p>${esc(g.line)}</p>` : ''}${inGroup(g.id).map(work).join('')}</section>`).join('') +
+    `<section><h2>About the artist</h2>${bio.map((b) => `<p>${esc(b)}</p>`).join('')}</section>` +
     `<p>For availability, pricing or commissions, write to Nhu at ${contact.email} or through the inquiry form on this page. Nhu lives and works in ${esc(contact.city)}.</p></main>`
 }
 

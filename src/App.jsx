@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  paintings, available, sold, playlist, site, N, countWord, metaLine, pad,
+  paintings, groups, inGroup, bio, playlist, site, N, countWord, metaLine, pad,
   STATUS, priceLabel, inches, cmDims, contact, buying, cv
 } from "./data.js";
 
@@ -184,22 +184,32 @@ function Scene({ p, onOpen, onInquire }) {
   );
 }
 
+function GroupHead({ g }) {
+  return (
+    <section className="act sold-head reveal" id={"group-" + g.id}>
+      <div className="label">{g.label}</div>
+      <h2 className="act-title">
+        <span className="row" data-p>{g.title[0]}</span>
+        <span className="row low" data-p>{g.title[1]}</span>
+      </h2>
+      {g.line && <p className="act-line">{g.line}</p>}
+    </section>
+  );
+}
+
 function Works({ onOpen, onInquire }) {
   return (
     <div id="works">
-      {available.map((p) => <Scene key={p.n} p={p} onOpen={onOpen} onInquire={onInquire} />)}
-      {sold.length > 0 && (
-        <>
-          <section className="act sold-head reveal">
-            <div className="label">Sold works</div>
-            <h2 className="act-title">
-              <span className="row" data-p>Now in</span>
-              <span className="row low" data-p>private collections</span>
-            </h2>
-          </section>
-          {sold.map((p) => <Scene key={p.n} p={p} onOpen={onOpen} onInquire={onInquire} />)}
-        </>
-      )}
+      {groups.map((g) => {
+        const works = inGroup(g.id);
+        if (!works.length) return null;
+        return (
+          <div key={g.id}>
+            <GroupHead g={g} />
+            {works.map((p) => <Scene key={p.n} p={p} onOpen={onOpen} onInquire={onInquire} />)}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -372,15 +382,7 @@ function Artist() {
       <div className="artist-text">
         <div className="label">The artist</div>
         <h2 className="section-title">Nhu</h2>
-        <p>
-          I paint in acrylic on canvas. Each piece begins as an abstract emotion — something felt before
-          it can be named — and color is the language I choose to tell it in.
-        </p>
-        <p>I'm an artist from Vietnam, living and painting in Serbia for the past twelve years.</p>
-        <p>
-          The same few things keep returning to my canvases: eyes that are covered, crowned or multiplied,
-          flowers that grow where they shouldn't, and gold — never as decoration, always as something carried.
-        </p>
+        {bio.map((para) => <p key={para.slice(0, 24)}>{para}</p>)}
         <dl className="cv">
           {cv.facts.map(([k, v]) => <div key={k}><dt className="label">{k}</dt><dd>{v}</dd></div>)}
         </dl>
