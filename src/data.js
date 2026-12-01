@@ -87,7 +87,12 @@ export const paintings = [
     title: "Flower Crown", size: "25 × 30 cm", year: "",
     verse: "And then she looked up. Unmasked, ungilded, a long way from the yellow street and somehow standing on it again — wearing only what had grown."
   }
-].map((p, i) => ({ ...p, n: i + 1, src: "/images/" + p.file, medium: "Acrylic on canvas" }));
+].map((p, i) => ({
+  // Defaults — set price (a number, in euros) or status ("available" |
+  // "reserved" | "sold") on any painting above to override.
+  price: null, status: "available", medium: "Acrylic on canvas",
+  ...p, n: i + 1, src: "/images/" + p.file
+}));
 
 export const N = paintings.length;
 
@@ -98,5 +103,46 @@ const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "e
 export const countWord = WORDS[N] || String(N);
 
 export const metaLine = (p) => [p.medium, p.size, p.year].filter(Boolean).join(" · ");
+
+// "40 × 50 cm" → "15¾ × 19¾ in", to the nearest quarter inch
+const QUARTERS = ["", "¼", "½", "¾"];
+const toIn = (cm) => {
+  const q = Math.round((cm / 2.54) * 4);
+  return `${Math.floor(q / 4) || ""}${QUARTERS[q % 4]}` || "0";
+};
+export const cmDims = (p) => p.size.match(/[\d.]+/g).map(Number);
+export const inches = (p) => cmDims(p).map(toIn).join(" × ") + " in";
+
+export const STATUS = { available: "Available", reserved: "Reserved", sold: "Sold" };
+export const priceLabel = (p) =>
+  p.status === "sold" ? "Sold" : p.price ? "€" + p.price.toLocaleString("en") : "Price on request";
+
+export const contact = {
+  email: "nhu.hdao@gmail.com",
+  instagram: "https://www.instagram.com/hyezhu",
+  handle: "@hyezhu",
+  city: "Belgrade, Serbia"
+};
+
+// What a collector needs to know before buying. Check every line against
+// how you actually sell — these are commitments to buyers.
+export const buying = [
+  ["Original", "Every work is a one-of-a-kind original, painted and signed by the artist."],
+  ["Certificate", "Each painting comes with a signed certificate of authenticity."],
+  ["Framing", "Works are sold unframed on their stretcher bars, ready to hang."],
+  ["Shipping", "Carefully packed in Belgrade and shipped worldwide. Delivery is quoted with your enquiry."],
+  ["Commissions", "Open for a small number of commissions each year — tell me what you have in mind."]
+];
+
+// Artist CV. Add exhibitions as { year: "2025", title: "…", place: "…" };
+// the section only shows once there is at least one.
+export const cv = {
+  facts: [
+    ["Born", "Vietnam"],
+    ["Lives and works", "Belgrade, Serbia — for the past twelve years"],
+    ["Medium", "Acrylic on canvas, with gold leaf and relief"]
+  ],
+  exhibitions: []
+};
 
 export const pad = (n) => (n < 10 ? "0" + n : "" + n);

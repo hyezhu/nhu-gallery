@@ -147,6 +147,7 @@ main,.footer{position:relative;z-index:1;}
 }
 .hero-arch img{width:100%;height:120%;object-fit:cover;object-position:50% 30%;transform:translate3d(0,calc(var(--p) * 12% - 8%),0);}
 .hero-text{max-width:460px;margin-top:4vh;color:var(--ash);font-size:clamp(15px,1.2vw,18px);}
+.hero-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:4vh;}
 .scroll-cue{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:10px;}
 .scroll-cue::after{content:'';width:2px;height:34px;background:var(--bone);transform-origin:top;animation:drip 2.2s var(--ease) infinite;}
 @keyframes drip{0%{transform:scaleY(0);}60%{transform:scaleY(1);opacity:1;}100%{transform:scaleY(1);opacity:0;}}
@@ -237,24 +238,28 @@ main,.footer{position:relative;z-index:1;}
   padding:0 var(--gutter) 28px;scroll-padding:0 var(--gutter);scrollbar-width:none;
 }
 .track::-webkit-scrollbar{display:none;}
-.card{flex:0 0 clamp(220px,24vw,340px);scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;text-align:left;cursor:zoom-in;}
+.card{flex:0 0 clamp(220px,24vw,340px);scroll-snap-align:start;display:flex;flex-direction:column;}
+.card-open{display:flex;flex-direction:column;align-items:flex-start;text-align:left;cursor:zoom-in;}
+.card-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);}
+.card-enquire{font-size:10px;padding:4px 0;border-bottom:2px solid transparent;transition:border-color .3s;}
+.card-enquire:hover{border-color:var(--bone);}
 /* Paintings stand bare — no mat or box — bottom-aligned so the titles line up */
 .card-art{display:flex;align-items:flex-end;justify-content:center;width:100%;aspect-ratio:4/5;margin-bottom:20px;}
 .card-art img{max-width:100%;max-height:100%;transition:transform .9s var(--ease);box-shadow:0 24px 44px -16px rgba(0,0,0,.85);}
-.card:hover .card-art img{transform:translateY(-6px);}
-.card .label{color:var(--ember);font-size:10px;}
+.card-open:hover .card-art img{transform:translateY(-6px);}
+.card-open .label{color:var(--ember);font-size:10px;}
 .card-title{margin:8px 0 4px;font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:18px;line-height:1.2;}
 .card-meta{color:var(--ash);font-size:13px;}
 
 /* ---------- Lightbox ---------- */
 .lightbox{
   position:fixed;inset:0;z-index:400;background:rgba(14,14,14,.97);
-  display:flex;align-items:center;justify-content:center;padding:84px var(--gutter) 28px;
+  display:flex;align-items:center;justify-content:center;padding:84px var(--gutter) 28px;overflow-y:auto;
   animation:fade .45s ease both;cursor:zoom-out;
 }
 @keyframes fade{from{opacity:0;}}
-.lightbox-fig{display:flex;flex-direction:column;align-items:center;gap:20px;max-height:100%;cursor:default;text-align:center;}
-.lightbox-fig img{max-width:min(78vw,1100px);max-height:62vh;object-fit:contain;box-shadow:0 50px 100px -30px #000;animation:rise .7s var(--ease) both;}
+.lightbox-fig{display:flex;flex-direction:column;align-items:center;gap:16px;margin:auto 0;cursor:default;text-align:center;}
+.lightbox-fig .lightbox-stage img{max-width:min(78vw,1100px);max-height:52vh;object-fit:contain;box-shadow:0 50px 100px -30px #000;animation:rise .7s var(--ease) both;}
 .lightbox-title{margin:8px 0 4px;font-family:var(--display);font-weight:700;text-transform:uppercase;font-size:clamp(20px,2.6vw,34px);}
 .lightbox .label{color:var(--ember);}
 .lightbox figcaption .btn{margin-top:16px;}
@@ -299,6 +304,85 @@ main,.footer{position:relative;z-index:1;}
 .footer .label{font-size:10px;}
 .footer a:hover{color:var(--bone);}
 
+/* ---------- Buying: availability, actions ---------- */
+.btn.ghost{border-color:var(--rule);}
+.btn.ghost:hover{border-color:var(--bone);}
+.avail{display:inline-flex;align-items:center;gap:8px;color:var(--bone);font-size:13px;letter-spacing:.02em;white-space:nowrap;}
+.scene-meta .avail,.lightbox .avail{display:flex;margin-top:10px;}
+.avail i{width:8px;height:8px;border-radius:50%;background:#58b368;flex:none;}
+.avail.is-reserved i{background:#e0a23a;}
+.avail.is-sold i{background:var(--ember);}
+.inches{white-space:nowrap;}
+.scene-actions{display:flex;flex-wrap:wrap;gap:12px;}
+.reveal .scene-actions{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ease) .46s,transform 1s var(--ease) .46s;}
+.reveal.in .scene-actions{opacity:1;transform:none;}
+
+/* Gate: sound is a choice, and the collection is one click away */
+.gate-skip{margin-top:-2vh;font-size:11px;color:var(--ash);padding:8px 4px;border-bottom:2px solid transparent;transition:color .3s,border-color .3s;white-space:nowrap;}
+.gate-skip:hover{color:var(--bone);border-color:var(--bone);}
+
+/* Lightbox: tabs, zoom, wall view */
+.lightbox-tabs{display:flex;gap:4px;}
+.lightbox-tabs button{font-family:var(--label);font-weight:800;font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:8px 14px;border:2px solid var(--rule);color:var(--ash);}
+.lightbox-tabs button.on{border-color:var(--bone);color:var(--bone);}
+.lightbox-stage{flex:none;overflow:hidden;cursor:zoom-in;line-height:0;}
+.lightbox-stage.zoomed{cursor:zoom-out;}
+.lightbox-stage img{transition:transform .45s var(--ease);}
+.lightbox-stage.zoomed img{transform:scale(2.4);transition-duration:.3s;}
+/* The scene is 300 cm wide × 260 cm tall; the floor line sits at 86%, so
+   224 cm of wall shows above it. Hung at gallery eye level — centre 150 cm
+   off the floor — that puts the painting's centre 74 cm from the top. */
+.wall{
+  position:relative;width:min(70vw,52vh * 300 / 260);aspect-ratio:300/260;overflow:hidden;
+  background:linear-gradient(180deg,#ddd7cc 0%,#cfc8bb 86%,#8d7a63 86%,#6f5f4c 100%);
+  animation:rise .6s var(--ease) both;
+}
+.wall-art{position:absolute;left:50%;top:28.46%;transform:translate(-50%,-50%);box-shadow:0 18px 28px -14px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.25);max-width:none;}
+.wall-sofa{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);fill:#5d5348;}
+.wall-note{position:absolute;right:12px;bottom:10px;font-size:9px;color:rgba(30,25,20,.7);}
+
+/* ---------- Collecting ---------- */
+.collecting{padding:12vh calc(var(--gutter) + 5vw);border-top:1px solid var(--rule);}
+.buying{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:34px 48px;margin-top:6vh;}
+.buying div{border-top:2px solid var(--bone);padding-top:16px;}
+.buying dt{color:var(--ember);margin-bottom:10px;}
+.buying dd{color:var(--ash);font-size:16px;line-height:1.6;}
+
+/* ---------- Artist CV + links ---------- */
+.cv{display:grid;gap:10px;margin-top:30px;max-width:520px;}
+.cv div{display:grid;grid-template-columns:150px 1fr;gap:16px;padding-bottom:10px;border-bottom:1px solid var(--rule);}
+.cv dt{font-size:10px;color:var(--ash);padding-top:4px;}
+.cv dd{font-size:15px;}
+.cv-shows{margin-top:30px;}
+.cv-shows ul{list-style:none;margin-top:12px;color:var(--ash);}
+.cv-shows span{color:var(--bone);margin-right:10px;}
+.artist-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px;}
+.artist-links .btn{text-transform:none;letter-spacing:.04em;}
+
+/* ---------- Newsletter ---------- */
+.inquire-text a{color:var(--bone);border-bottom:1px solid var(--rule);}
+.newsletter{width:100%;max-width:520px;margin-top:12vh;padding-top:40px;border-top:1px solid var(--rule);}
+.newsletter > .label{color:var(--ember);}
+.newsletter > p{margin:12px 0 22px;color:var(--ash);}
+.newsletter form{display:flex;flex-wrap:wrap;gap:12px;}
+.newsletter input[type=email]{flex:1 1 220px;background:transparent;border:none;border-bottom:2px solid var(--rule);padding:8px 0 12px;color:var(--bone);font:300 17px var(--body);outline:none;}
+.newsletter input[type=email]:focus{border-color:var(--bone);}
+.newsletter .form-error{flex-basis:100%;}
+.newsletter-done{color:var(--bone) !important;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+
+@media (max-width:820px){
+  .hero-actions .btn{min-width:0;}
+  /* The header's left side is empty on phones — the sound toggle lives
+     there instead of floating over the content at the bottom */
+  .sound{top:20px;bottom:auto;z-index:110;}
+  .cv div{grid-template-columns:1fr;gap:4px;}
+  .collecting{padding:10vh var(--gutter);}
+  .wall{width:92vw;}
+  .lightbox-stage.zoomed img{transform:scale(2);}
+  .gate-skip{white-space:normal;max-width:86vw;text-align:center;}
+}
+
 /* ---------- Small screens ---------- */
 @media (max-width:820px){
   .nav{grid-template-columns:1fr auto 1fr;}
@@ -319,7 +403,7 @@ main,.footer{position:relative;z-index:1;}
   .artist{grid-template-columns:1fr;padding:12vh var(--gutter);}
   .artist-portrait{max-width:240px;}
   .lightbox{padding:76px 14px 20px;}
-  .lightbox-fig img{max-width:92vw;max-height:52vh;}
+  .lightbox-fig .lightbox-stage img{max-width:92vw;max-height:46vh;}
   .lightbox-prev,.lightbox-next{top:auto;bottom:18px;transform:none;}
   .lightbox-fig{padding-bottom:70px;}
   .gate-row{gap:12px;}

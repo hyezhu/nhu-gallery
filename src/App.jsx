@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { paintings, acts, score, story, N, ROMAN, countWord, metaLine, pad } from "./data.js";
+import {
+  paintings, acts, score, story, N, ROMAN, countWord, metaLine, pad,
+  STATUS, priceLabel, inches, cmDims, contact, buying, cv
+} from "./data.js";
 
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -27,7 +30,6 @@ function Emblem({ className }) {
 function Intro({ onEnter }) {
   const [progress, setProgress] = useState(0);
   const [stage, setStage] = useState("loading"); // loading | gate | leaving
-  const [declined, setDeclined] = useState(false);
 
   useEffect(() => {
     // Only the first things on screen are worth waiting for; the rest of
@@ -54,9 +56,9 @@ function Intro({ onEnter }) {
     return () => clearTimeout(cap);
   }, []);
 
-  function enter() {
+  function enter(withSound, target) {
     setStage("leaving");
-    setTimeout(onEnter, 900);
+    setTimeout(() => onEnter(withSound, target), target ? 0 : 900);
   }
 
   return (
@@ -71,12 +73,14 @@ function Intro({ onEnter }) {
         <div className="gate">
           <div className="gate-line">{story.gate[0]}</div>
           <div className="gate-row">
-            <button className="btn" onClick={enter} autoFocus>Yes</button>
+            <button className="btn" onClick={() => enter(true)} autoFocus>With sound</button>
             <Emblem className="gate-emblem" />
-            <button className="btn" onClick={() => setDeclined(true)}>Not yet</button>
+            <button className="btn" onClick={() => enter(false)}>In silence</button>
           </div>
           <div className="gate-line">{story.gate[1]}</div>
-          <p className={"gate-note" + (declined ? " show" : "")}>{story.gateWait}</p>
+          <button className="gate-skip label" onClick={() => enter(false, "collection")}>
+            Skip the story — view the collection &rarr;
+          </button>
         </div>
       )}
     </div>
@@ -87,6 +91,7 @@ function Intro({ onEnter }) {
 const LINKS = [
   ["#story", "Story"],
   ["#collection", "Collection"],
+  ["#collecting", "Buying"],
   ["#artist", "Artist"],
   ["#inquire", "Inquire"]
 ];
@@ -97,13 +102,13 @@ function Nav() {
     <>
       <header className="nav">
         <nav className="nav-side left">
-          {LINKS.slice(0, 2).map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+          {LINKS.slice(0, 3).map(([href, label]) => <a key={href} href={href}>{label}</a>)}
         </nav>
         <a href="#top" className="wordmark" aria-label="Nhu — back to top">
           Nhu<span>Paintings</span>
         </a>
         <nav className="nav-side right">
-          {LINKS.slice(2).map(([href, label]) => <a key={href} href={href}>{label}</a>)}
+          {LINKS.slice(3).map(([href, label]) => <a key={href} href={href}>{label}</a>)}
         </nav>
         <button className="nav-menu" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Close" : "Menu"}
@@ -133,7 +138,10 @@ function Hero() {
       <p className="hero-text">
         {story.lede}
       </p>
-      <a href="#story" className="scroll-cue label">Scroll to begin</a>
+      <div className="hero-actions">
+        <a href="#story" className="btn">Begin the story</a>
+        <a href="#collection" className="btn ghost">View the collection</a>
+      </div>
     </section>
   );
 }
@@ -152,7 +160,15 @@ function ActCard({ act }) {
   );
 }
 
-function Scene({ p, onOpen }) {
+function Availability({ p }) {
+  return (
+    <span className={"avail is-" + p.status}>
+      <i aria-hidden="true" />{STATUS[p.status]} &middot; {priceLabel(p)}
+    </span>
+  );
+}
+
+function Scene({ p, onOpen, onInquire }) {
   const landscape = p.w > p.h;
   return (
     <section
@@ -171,20 +187,28 @@ function Scene({ p, onOpen }) {
         <div className="label">Chapter {ROMAN[p.n - 1]}</div>
         <h3 className="scene-title">{p.title}</h3>
         <p className="scene-verse">{p.verse}</p>
-        <div className="scene-meta">{metaLine(p)}</div>
-        <button className="btn" onClick={() => onOpen(p.n - 1)}>View the painting</button>
+        <div className="scene-meta">
+          {metaLine(p)} <span className="inches">({inches(p)})</span>
+          <Availability p={p} />
+        </div>
+        <div className="scene-actions">
+          <button className="btn" onClick={() => onOpen(p.n - 1)}>View the painting</button>
+          {p.status !== "sold" && (
+            <button className="btn ghost" onClick={() => onInquire(p)}>Enquire</button>
+          )}
+        </div>
       </div>
     </section>
   );
 }
 
-function Story({ onOpen }) {
+function Story({ onOpen, onInquire }) {
   return (
     <div id="story">
       {acts.map((act) => (
         <div key={act.id}>
           <ActCard act={act} />
-          {paintings.filter((p) => p.act === act.id).map((p) => <Scene key={p.n} p={p} onOpen={onOpen} />)}
+          {paintings.filter((p) => p.act === act.id).map((p) => <Scene key={p.n} p={p} onOpen={onOpen} onInquire={onInquire} />)}
         </div>
       ))}
       <section className="act epilogue reveal" data-act="bloom">
@@ -199,7 +223,7 @@ function Story({ onOpen }) {
 }
 
 /* ---------- Collection slider ---------- */
-function Collection({ onOpen }) {
+function Collection({ onOpen, onInquire }) {
   const track = useRef(null);
   const slide = (dir) => {
     const el = track.current;
@@ -224,12 +248,20 @@ function Collection({ onOpen }) {
       </div>
       <div className="track" ref={track}>
         {paintings.map((p, i) => (
-          <button className="card" key={p.n} onClick={() => onOpen(i)} aria-label={`View ${p.title}`}>
-            <span className="card-art"><img src={p.src} alt="" loading="lazy" decoding="async" /></span>
-            <span className="label">{pad(p.n)} / {N}</span>
-            <span className="card-title">{p.title}</span>
-            <span className="card-meta">{metaLine(p)}</span>
-          </button>
+          <div className="card" key={p.n}>
+            <button className="card-open" onClick={() => onOpen(i)} aria-label={`View ${p.title}`}>
+              <span className="card-art"><img src={p.src} alt="" loading="lazy" decoding="async" /></span>
+              <span className="label">{pad(p.n)} / {N}</span>
+              <span className="card-title">{p.title}</span>
+              <span className="card-meta">{p.size} &middot; {inches(p)}</span>
+            </button>
+            <div className="card-foot">
+              <Availability p={p} />
+              {p.status !== "sold" && (
+                <button className="card-enquire label" onClick={() => onInquire(p)}>Enquire</button>
+              )}
+            </div>
+          </div>
         ))}
       </div>
     </section>
@@ -237,8 +269,49 @@ function Collection({ onOpen }) {
 }
 
 /* ---------- Lightbox ---------- */
+// Paints the painting at true scale above a 2 m sofa, so buyers can judge
+// its size on a wall. The scene is 300 cm wide.
+const ROOM_CM = 300;
+const SOFA_CM = 200;
+
+function WallView({ p }) {
+  const [a, b] = cmDims(p);
+  const wide = p.w >= p.h;
+  const wCm = wide ? Math.max(a, b) : Math.min(a, b);
+  const hCm = wide ? Math.min(a, b) : Math.max(a, b);
+  const pct = (cm) => (cm / ROOM_CM) * 100 + "%";
+  return (
+    <div className="wall" role="img" aria-label={`${p.title} shown to scale above a two-metre sofa`}>
+      <img className="wall-art" src={p.src} alt="" style={{ width: pct(wCm), aspectRatio: `${wCm} / ${hCm}` }} />
+      <svg className="wall-sofa" viewBox="0 0 200 62" style={{ width: pct(SOFA_CM) }} aria-hidden="true">
+        <rect x="8" y="6" width="184" height="30" rx="10" />
+        <rect x="0" y="22" width="22" height="32" rx="8" />
+        <rect x="178" y="22" width="22" height="32" rx="8" />
+        <rect x="14" y="30" width="172" height="22" rx="6" />
+        <rect x="18" y="52" width="5" height="10" /><rect x="177" y="52" width="5" height="10" />
+      </svg>
+      <span className="wall-note label">Approximate scale &middot; sofa 2 m wide</span>
+    </div>
+  );
+}
+
 function Lightbox({ idx, onNavigate, onClose, onInquire }) {
   const p = paintings[idx];
+  const [view, setView] = useState("art"); // art | wall
+  const [zoom, setZoom] = useState(null); // {x, y} in % when zoomed in
+
+  useEffect(() => { setZoom(null); }, [idx]);
+
+  function toggleZoom(e) {
+    if (zoom) return setZoom(null);
+    const r = e.currentTarget.getBoundingClientRect();
+    setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+  }
+  function pan(e) {
+    if (!zoom) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
+  }
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === "Escape") onClose();
@@ -261,15 +334,49 @@ function Lightbox({ idx, onNavigate, onClose, onInquire }) {
         <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
       </button>
       <figure className="lightbox-fig" onClick={(e) => e.stopPropagation()}>
-        <img key={p.src} src={p.src} alt={p.title} />
+        <div className="lightbox-tabs" role="tablist">
+          <button role="tab" aria-selected={view === "art"} className={view === "art" ? "on" : ""}
+            onClick={() => setView("art")}>The painting</button>
+          <button role="tab" aria-selected={view === "wall"} className={view === "wall" ? "on" : ""}
+            onClick={() => { setView("wall"); setZoom(null); }}>On a wall</button>
+        </div>
+        {view === "art" ? (
+          <div className={"lightbox-stage" + (zoom ? " zoomed" : "")} onClick={toggleZoom} onMouseMove={pan}
+            title={zoom ? "Click to zoom out" : "Click to see the detail"}>
+            <img key={p.src} src={p.src} alt={p.title}
+              style={zoom ? { transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined} />
+          </div>
+        ) : (
+          <WallView p={p} />
+        )}
         <figcaption>
           <div className="label">Chapter {ROMAN[idx]}</div>
           <div className="lightbox-title">{p.title}</div>
-          <div className="scene-meta">{metaLine(p)}</div>
-          <button className="btn" onClick={() => onInquire(p)}>Inquire about this piece</button>
+          <div className="scene-meta">
+            {metaLine(p)} <span className="inches">({inches(p)})</span>
+            <Availability p={p} />
+          </div>
+          {p.status !== "sold" && (
+            <button className="btn" onClick={() => onInquire(p)}>Enquire about this piece</button>
+          )}
         </figcaption>
       </figure>
     </div>
+  );
+}
+
+/* ---------- Collecting ---------- */
+function Collecting() {
+  return (
+    <section className="collecting reveal" id="collecting">
+      <div className="label">Collecting</div>
+      <h2 className="section-title">Buying a painting</h2>
+      <dl className="buying">
+        {buying.map(([k, v]) => (
+          <div key={k}><dt className="label">{k}</dt><dd>{v}</dd></div>
+        ))}
+      </dl>
+    </section>
   );
 }
 
@@ -288,6 +395,23 @@ function Artist() {
           it can be named — and color is the language I choose to tell it in.
         </p>
         <p>I'm an artist from Vietnam, living and painting in Serbia for the past twelve years.</p>
+        <p>
+          The same few things keep returning to my canvases: eyes that are covered, crowned or multiplied,
+          flowers that grow where they shouldn't, and gold — never as decoration, always as something carried.
+        </p>
+        <dl className="cv">
+          {cv.facts.map(([k, v]) => <div key={k}><dt className="label">{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+        {cv.exhibitions.length > 0 && (
+          <div className="cv-shows">
+            <div className="label">Selected exhibitions</div>
+            <ul>{cv.exhibitions.map((e) => <li key={e.year + e.title}><span>{e.year}</span> {e.title}, {e.place}</li>)}</ul>
+          </div>
+        )}
+        <div className="artist-links">
+          <a className="btn" href={`mailto:${contact.email}`}>{contact.email}</a>
+          <a className="btn ghost" href={contact.instagram} target="_blank" rel="noopener noreferrer">Instagram {contact.handle}</a>
+        </div>
         <dl className="stats">
           <div><dt>{N}</dt><dd className="label">Works on display</dd></div>
           <div><dt>12</dt><dd className="label">Years in Serbia</dd></div>
@@ -341,7 +465,8 @@ function Inquire({ message, setMessage }) {
       ) : (
         <>
           <p className="inquire-text">
-            For availability, pricing, or a commission of your own, leave a note. I reply within a couple of days.
+            For availability, pricing, or a commission of your own, leave a note — or write to me directly
+            at <a href={`mailto:${contact.email}`}>{contact.email}</a>. I reply within a couple of days.
           </p>
           <form className="form" name="contact" method="POST" data-netlify="true"
             data-netlify-honeypot="bot-field" onSubmit={handleSubmit}>
@@ -362,7 +487,48 @@ function Inquire({ message, setMessage }) {
           </form>
         </>
       )}
+      <Newsletter />
     </section>
+  );
+}
+
+function Newsletter() {
+  const [status, setStatus] = useState("idle");
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    setStatus("sending");
+    try {
+      const res = await fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: encodeForm(Object.fromEntries(new FormData(form)))
+      });
+      if (!res.ok) throw new Error("Newsletter signup failed");
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
+  }
+  return (
+    <div className="newsletter">
+      <div className="label">New work</div>
+      <p>Be the first to see new paintings before they're shown anywhere else.</p>
+      {status === "sent" ? (
+        <p className="newsletter-done">You're on the list. Thank you.</p>
+      ) : (
+        <form name="newsletter" method="POST" data-netlify="true" data-netlify-honeypot="bot-field" onSubmit={handleSubmit}>
+          <input type="hidden" name="form-name" value="newsletter" />
+          <p hidden><label>Don't fill this out: <input name="bot-field" /></label></p>
+          <label className="sr-only" htmlFor="nl-email">Email address</label>
+          <input id="nl-email" type="email" name="email" placeholder="Your email" required />
+          <button className="btn" type="submit" disabled={status === "sending"}>
+            {status === "sending" ? "…" : "Notify me"}
+          </button>
+          {status === "error" && <p className="form-error">That didn't go through — please try again.</p>}
+        </form>
+      )}
+    </div>
   );
 }
 
@@ -489,6 +655,8 @@ function useScore(on, act) {
 
 export default function App() {
   const [entered, setEntered] = useState(() => {
+    // A link straight to a section (e.g. /#collection) skips the gate
+    if (typeof location !== "undefined" && location.hash.length > 1) return true;
     try { return sessionStorage.getItem("entered") === "1"; } catch { return false; }
   });
   const [open, setOpen] = useState(null); // index of the painting in the lightbox
@@ -504,15 +672,17 @@ export default function App() {
     document.documentElement.classList.toggle("locked", !entered || open !== null);
   }, [entered, open]);
 
-  const enter = useCallback(() => {
+  const enter = useCallback((withSound, target) => {
     try { sessionStorage.setItem("entered", "1"); } catch { /* private mode */ }
     setEntered(true);
-    setSound(true); // the Yes click is the tap browsers need before audio may start
+    // This click is the tap browsers need before audio may start
+    setSound(withSound);
+    if (target) requestAnimationFrame(() => document.getElementById(target).scrollIntoView());
   }, []);
   const close = useCallback(() => setOpen(null), []);
 
   function inquire(p) {
-    setMessage(`I'm interested in “${p.title}” (${p.size}).`);
+    setMessage(`I'm interested in “${p.title}” (${p.size}). Could you tell me the price and availability?`);
     setOpen(null);
     requestAnimationFrame(() => document.getElementById("inquire").scrollIntoView());
   }
@@ -535,15 +705,17 @@ export default function App() {
       </button>
       <main>
         <Hero />
-        <Story onOpen={setOpen} />
-        <Collection onOpen={setOpen} />
+        <Story onOpen={setOpen} onInquire={inquire} />
+        <Collection onOpen={setOpen} onInquire={inquire} />
+        <Collecting />
         <Artist />
         <Inquire message={message} setMessage={setMessage} />
       </main>
       <footer className="footer">
         <span className="label">&copy; 2026 Nhu</span>
         <a className="label" href="https://www.instagram.com/hyezhu" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <span className="label">Belgrade, Serbia</span>
+        <a className="label" href={`mailto:${contact.email}`}>{contact.email}</a>
+        <span className="label">{contact.city}</span>
         <span className="footer-music">
           Music: Debussy, Reflets dans l'eau and La Cathédrale engloutie (Marcelle Meyer, 1957 &amp; 1956);
           Chopin, Prelude Op. 28 No. 24 (Musopen, CC0); Debussy, Clair de lune (Laurens Goedhart).
