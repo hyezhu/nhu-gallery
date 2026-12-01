@@ -58,23 +58,23 @@ export const paintings = [
   },
   {
     group: "inner", file: "painting-01.jpg", w: 1290, h: 1290, glow: "#c9a14a",
-    title: "Gilded Crown", size: "25 × 25 cm", year: "2021",
-    note: "A face crowned in textured gold, the gold running down over blank white eyes. A thought that is hard to say aloud — that the things we are praised for can blind us. An early statement of two motifs that keep returning: gold, and eyes that cannot see."
+    title: "The Queen", size: "25 × 25 cm", year: "2021",
+    note: "Crowned in textured gold, she lets the gold run down over her blank white eyes. A queen who can no longer see her own kingdom — a thought that is hard to say aloud: the very thing we are crowned for can blind us. An early statement of two motifs that keep returning, gold and eyes that cannot see."
   },
   {
     group: "inner", file: "painting-05.jpg", w: 886, h: 1496, glow: "#7b5fc0",
-    title: "Gold over Violet", size: "30 × 40 cm", year: "2021",
-    note: "No figure at all — gold and violet poured down the canvas, pooling into black. A feeling before it has a shape: heavy, shining, slowly falling. The gold that becomes crowns and leaf elsewhere is left here as pure emotion."
+    title: "Bleeding Gold", size: "30 × 40 cm", year: "2021",
+    note: "No figure at all — gold and violet poured down the canvas in long drips that pool into black, like a wound that bleeds gold. A feeling before it has a shape: something precious leaving slowly, and shining as it goes."
   },
   {
     group: "inner", file: "painting-11.jpg", w: 956, h: 1576, glow: "#e0661f",
-    title: "Falling Eyes", size: "40 × 60 cm", year: "2021",
-    note: "Eyes hang on long yellow stems from an orange sky and droop into deep blue like ripening fruit. The quiet weight of feeling watched — by others, or by oneself — given a body."
+    title: "They're Watching", size: "40 × 60 cm", year: "2021",
+    note: "Eyes hang on long yellow stems from an orange sky and droop into deep blue like ripening fruit, every one of them turned outward. The quiet, constant weight of being watched — by others, or by oneself — given a body."
   },
   {
     group: "inner", file: "painting-09.jpg", w: 1144, h: 1582, glow: "#6a6fd0",
-    title: "Bloom in the Dark", size: "40 × 60 cm", year: "2021",
-    note: "A pale blue head beneath a spiral galaxy. A dark handprint covers the mouth, and white flowers grow up through the face and over the hand. Words held back — and something growing anyway."
+    title: "Unspoken", size: "40 × 60 cm", year: "2021",
+    note: "A pale blue head beneath a spiral galaxy. A dark handprint presses over the mouth, holding the words in, while white flowers grow up through the face and over the hand. What was never said finds another way out."
   },
   {
     group: "inner", file: "painting-12.jpg", w: 1292, h: 1568, glow: "#2c74bc",
@@ -83,8 +83,8 @@ export const paintings = [
   },
   {
     group: "inner", file: "painting-13.jpg", w: 1111, h: 1600, glow: "#d4582a",
-    title: "Duality", size: "40 × 50 cm", year: "2020",
-    note: "One face, two selves: warm and open on one side, pale and guarded on the other, with spheres drifting across a sunset ground. The person others see and the one who stays quiet, painted side by side."
+    title: "The Other Side", size: "40 × 50 cm", year: "2020",
+    note: "One face, two selves: warm and open on one side, pale, sharp-eared and guarded on the other, with spheres drifting across a sunset ground. Everyone meets the first side; this painting shows the other — the one who stays quiet."
   },
   // ---- From life
   {
@@ -130,8 +130,8 @@ export const paintings = [
   },
   {
     group: "sold", status: "sold", file: "painting-07.jpg", w: 1281, h: 1498, glow: "#5a7fc5",
-    title: "Undine", size: "50 × 50 cm", year: "2020",
-    note: "The water spirit of folklore: blue-skinned, flame-red hair streaming across a ground of black ribbons and yellow flowers, a dark bloom held to her chest. An early, stylised work — longing given a figure."
+    title: "In Her Hands", size: "50 × 50 cm", year: "2020",
+    note: "A water spirit, blue-skinned, flame-red hair streaming across a ground of black ribbons and yellow flowers. She holds a single dark bloom to her chest — whatever she carries, she carries close. An early, stylised work: longing given a figure."
   }
 ].map((p, i) => ({
   // Defaults — set price (a number, in euros) or status ("available" |
