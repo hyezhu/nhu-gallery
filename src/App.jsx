@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  paintings, acts, score, story, N, ROMAN, countWord, metaLine, pad,
+  paintings, acts, score, story, N, STORY_N, ROMAN, countWord, storyWord, metaLine, pad,
   STATUS, priceLabel, inches, cmDims, contact, buying, cv
 } from "./data.js";
 
@@ -127,7 +127,7 @@ const HERO_IMAGE = "/images/painting-14.jpg";
 function Hero() {
   return (
     <section className="hero" id="top">
-      <div className="label hero-eyebrow">A story in {countWord} paintings</div>
+      <div className="label hero-eyebrow">A story in {storyWord} paintings</div>
       <h1 className="hero-title">
         <span className="row" data-p>{story.title[0]}</span>
         <span className="hero-arch" data-p>
@@ -163,7 +163,7 @@ function ActCard({ act }) {
 function Availability({ p }) {
   return (
     <span className={"avail is-" + p.status}>
-      <i aria-hidden="true" />{STATUS[p.status]} &middot; {priceLabel(p)}
+      <i aria-hidden="true" />{STATUS[p.status]}{p.status !== "sold" && <> &middot; {priceLabel(p)}</>}
     </span>
   );
 }
@@ -350,7 +350,7 @@ function Lightbox({ idx, onNavigate, onClose, onInquire }) {
           <WallView p={p} />
         )}
         <figcaption>
-          <div className="label">Chapter {ROMAN[idx]}</div>
+          <div className="label">{p.act ? `Chapter ${ROMAN[idx]}` : "From the studio · Sold"}</div>
           <div className="lightbox-title">{p.title}</div>
           <div className="scene-meta">
             {metaLine(p)} <span className="inches">({inches(p)})</span>
@@ -695,8 +695,8 @@ export default function App() {
       <div className={"hud" + (night ? " show" : "")} aria-hidden="true">
         <span className="label">Chapter</span>
         <span className="hud-num">{pad(night || 1)}</span>
-        <span className="hud-bar"><span style={{ transform: `scaleY(${(night || 0) / N})` }} /></span>
-        <span className="label">{N}</span>
+        <span className="hud-bar"><span style={{ transform: `scaleY(${(night || 0) / STORY_N})` }} /></span>
+        <span className="label">{STORY_N}</span>
       </div>
       <button className={"sound" + (sound ? " on" : "")} onClick={() => setSound(!sound)}
         aria-pressed={sound} title={score[act].piece}>

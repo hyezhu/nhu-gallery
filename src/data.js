@@ -86,7 +86,14 @@ export const paintings = [
     act: "bloom", file: "painting-14.jpg", w: 1200, h: 1600, glow: "#8fb8d8",
     title: "Flower Crown", size: "25 × 30 cm", year: "",
     verse: "And then she looked up. Unmasked, ungilded, a long way from the yellow street and somehow standing on it again — wearing only what had grown."
-  }
+  },
+  // Sold works — not part of the story, shown in the collection only
+  // (act: null keeps them out of the chapters).
+  { act: null, status: "sold", file: "painting-04.jpg", w: 1574, h: 1316, title: "Cosmic Octopus", size: "25 × 30 cm", year: "" },
+  { act: null, status: "sold", file: "painting-06.jpg", w: 1200, h: 1600, title: "The Hourglass", size: "25 × 30 cm", year: "2023" },
+  { act: null, status: "sold", file: "painting-07.jpg", w: 1281, h: 1498, title: "Undine", size: "50 × 50 cm", year: "2020" },
+  { act: null, status: "sold", file: "painting-08.jpg", w: 1341, h: 1600, title: "Kitsune and Blossoms", size: "20 × 30 cm", year: "" },
+  { act: null, status: "sold", file: "painting-10.jpg", w: 960, h: 1464, title: "Savanna of the Mind", size: "50 × 60 cm", year: "" }
 ].map((p, i) => ({
   // Defaults — set price (a number, in euros) or status ("available" |
   // "reserved" | "sold") on any painting above to override.
@@ -95,12 +102,16 @@ export const paintings = [
 }));
 
 export const N = paintings.length;
+export const storyPaintings = paintings.filter((p) => p.act);
+export const STORY_N = storyPaintings.length;
 
 export const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"];
 
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
   "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
-export const countWord = WORDS[N] || String(N);
+const word = (n) => WORDS[n] || String(n);
+export const countWord = word(N);
+export const storyWord = word(STORY_N);
 
 export const metaLine = (p) => [p.medium, p.size, p.year].filter(Boolean).join(" · ");
 
@@ -121,7 +132,7 @@ export const contact = {
   email: "nhu.hdao@gmail.com",
   instagram: "https://www.instagram.com/hyezhu",
   handle: "@hyezhu",
-  city: "Belgrade, Serbia"
+  city: "Bor, Serbia"
 };
 
 // What a collector needs to know before buying. Check every line against
@@ -130,7 +141,7 @@ export const buying = [
   ["Original", "Every work is a one-of-a-kind original, painted and signed by the artist."],
   ["Certificate", "Each painting comes with a signed certificate of authenticity."],
   ["Framing", "Works are sold unframed on their stretcher bars, ready to hang."],
-  ["Shipping", "Carefully packed in Belgrade and shipped worldwide. Delivery is quoted with your enquiry."],
+  ["Shipping", "Carefully packed in Bor, Serbia, and shipped worldwide. Delivery is quoted with your enquiry."],
   ["Commissions", "Open for a small number of commissions each year — tell me what you have in mind."]
 ];
 
@@ -139,7 +150,7 @@ export const buying = [
 export const cv = {
   facts: [
     ["Born", "Vietnam"],
-    ["Lives and works", "Belgrade, Serbia — for the past twelve years"],
+    ["Lives and works", "Bor, Serbia — in Serbia for the past twelve years"],
     ["Medium", "Acrylic on canvas, with gold leaf and relief"]
   ],
   exhibitions: []
