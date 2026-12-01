@@ -94,7 +94,7 @@ export const paintings = [
   },
   {
     group: "life", file: "painting-14.jpg", w: 1200, h: 1600, glow: "#8fb8d8",
-    title: "Flower Crown", size: "25 × 30 cm", year: "",
+    title: "Flower Crown", size: "25 × 30 cm", year: "2019",
     note: "A young woman in a wreath of pale flowers looks up and slightly away. Softer and more painterly, built from washes of blue and cream and a loose, drawn line — an open, hopeful face."
   },
   {
