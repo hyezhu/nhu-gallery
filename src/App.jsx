@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { paintings, acts, score, N, ROMAN, metaLine, pad } from "./data.js";
+import { paintings, acts, score, story, N, ROMAN, countWord, metaLine, pad } from "./data.js";
 
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,7 +32,7 @@ function Intro({ onEnter }) {
   useEffect(() => {
     // Only the first things on screen are worth waiting for; the rest of
     // the paintings load as the story reaches them.
-    const first = [paintings[0].src, paintings[1].src, "/images/painting-12.jpg"];
+    const first = [paintings[0].src, paintings[1].src, HERO_IMAGE];
     let done = 0;
     let finished = false;
     const finish = () => {
@@ -69,14 +69,14 @@ function Intro({ onEnter }) {
         </>
       ) : (
         <div className="gate">
-          <div className="gate-line">Will you walk</div>
+          <div className="gate-line">{story.gate[0]}</div>
           <div className="gate-row">
             <button className="btn" onClick={enter} autoFocus>Yes</button>
             <Emblem className="gate-emblem" />
             <button className="btn" onClick={() => setDeclined(true)}>Not yet</button>
           </div>
-          <div className="gate-line">into the night?</div>
-          <p className={"gate-note" + (declined ? " show" : "")}>Take your time. It will still be dark.</p>
+          <div className="gate-line">{story.gate[1]}</div>
+          <p className={"gate-note" + (declined ? " show" : "")}>{story.gateWait}</p>
         </div>
       )}
     </div>
@@ -117,20 +117,21 @@ function Nav() {
 }
 
 /* ---------- Hero ---------- */
+const HERO_IMAGE = "/images/painting-14.jpg";
+
 function Hero() {
   return (
     <section className="hero" id="top">
-      <div className="label hero-eyebrow">A story in seventeen paintings</div>
+      <div className="label hero-eyebrow">A story in {countWord} paintings</div>
       <h1 className="hero-title">
-        <span className="row" data-p>The Seventeen</span>
+        <span className="row" data-p>{story.title[0]}</span>
         <span className="hero-arch" data-p>
-          <img src="/images/painting-12.jpg" alt="She Blooms — a face with blossoms where the eyes should be" />
+          <img src={HERO_IMAGE} alt="Flower Crown — a woman in a crown of blossoms, looking up" />
         </span>
-        <span className="row low" data-p>Nights</span>
+        <span className="row low" data-p>{story.title[1]}</span>
       </h1>
       <p className="hero-text">
-        She was crowned in gold, and the gold blinded her. This is how she went down through the dark —
-        and what she was wearing when she came back.
+        {story.lede}
       </p>
       <a href="#story" className="scroll-cue label">Scroll to begin</a>
     </section>
@@ -167,7 +168,7 @@ function Scene({ p, onOpen }) {
         </span>
       </button>
       <div className="scene-text">
-        <div className="label">Night {ROMAN[p.n - 1]}</div>
+        <div className="label">Chapter {ROMAN[p.n - 1]}</div>
         <h3 className="scene-title">{p.title}</h3>
         <p className="scene-verse">{p.verse}</p>
         <div className="scene-meta">{metaLine(p)}</div>
@@ -187,10 +188,10 @@ function Story({ onOpen }) {
         </div>
       ))}
       <section className="act epilogue reveal" data-act="bloom">
-        <div className="label">Morning</div>
+        <div className="label">Epilogue</div>
         <h2 className="act-title">
-          <span className="row" data-p>The night is over.</span>
-          <span className="row low" data-p>The paintings remain.</span>
+          <span className="row" data-p>{story.ending[0]}</span>
+          <span className="row low" data-p>{story.ending[1]}</span>
         </h2>
       </section>
     </div>
@@ -210,7 +211,7 @@ function Collection({ onOpen }) {
       <div className="section-head">
         <div>
           <div className="label">The collection</div>
-          <h2 className="section-title">Seventeen originals</h2>
+          <h2 className="section-title">{countWord} originals</h2>
         </div>
         <div className="slider-nav">
           <button className="btn square" aria-label="Previous paintings" onClick={() => slide(-1)}>
@@ -262,7 +263,7 @@ function Lightbox({ idx, onNavigate, onClose, onInquire }) {
       <figure className="lightbox-fig" onClick={(e) => e.stopPropagation()}>
         <img key={p.src} src={p.src} alt={p.title} />
         <figcaption>
-          <div className="label">Night {ROMAN[idx]}</div>
+          <div className="label">Chapter {ROMAN[idx]}</div>
           <div className="lightbox-title">{p.title}</div>
           <div className="scene-meta">{metaLine(p)}</div>
           <button className="btn" onClick={() => onInquire(p)}>Inquire about this piece</button>
@@ -332,7 +333,7 @@ function Inquire({ message, setMessage }) {
     <section className="inquire reveal" id="inquire">
       <div className="label">Inquiries</div>
       <h2 className="act-title">
-        <span className="row" data-p>Take a night</span>
+        <span className="row" data-p>Carry one</span>
         <span className="row low" data-p>home.</span>
       </h2>
       {status === "sent" ? (
@@ -493,7 +494,7 @@ export default function App() {
   const [open, setOpen] = useState(null); // index of the painting in the lightbox
   const [night, setNight] = useState(0); // which night is mid-screen (0 = outside the story)
   const [message, setMessage] = useState("");
-  const [act, setAct] = useState("crown"); // which act's music should be playing
+  const [act, setAct] = useState(acts[0].id); // which act's music should be playing
   const [sound, setSound] = useState(false);
 
   useScrollMotion(setNight, setAct);
@@ -522,7 +523,7 @@ export default function App() {
       {!entered && <Intro onEnter={enter} />}
       <Nav />
       <div className={"hud" + (night ? " show" : "")} aria-hidden="true">
-        <span className="label">Night</span>
+        <span className="label">Chapter</span>
         <span className="hud-num">{pad(night || 1)}</span>
         <span className="hud-bar"><span style={{ transform: `scaleY(${(night || 0) / N})` }} /></span>
         <span className="label">{N}</span>
@@ -544,8 +545,9 @@ export default function App() {
         <a className="label" href="https://www.instagram.com/hyezhu" target="_blank" rel="noopener noreferrer">Instagram</a>
         <span className="label">Belgrade, Serbia</span>
         <span className="footer-music">
-          Music: Satie, Gnossiennes Nos. 1 &amp; 3 (La Pianista) and Gymnopédie No. 1 (Robin Alciatore, Musopen);
-          Debussy, Clair de lune (Laurens Goedhart). Public-domain recordings via Wikimedia Commons.
+          Music: Debussy, Reflets dans l'eau and La Cathédrale engloutie (Marcelle Meyer, 1957 &amp; 1956);
+          Chopin, Prelude Op. 28 No. 24 (Musopen, CC0); Debussy, Clair de lune (Laurens Goedhart).
+          Public-domain recordings via Wikimedia Commons.
         </span>
       </footer>
       {open !== null && <Lightbox idx={open} onNavigate={setOpen} onClose={close} onInquire={inquire} />}
