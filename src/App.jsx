@@ -691,9 +691,9 @@ export default function App() {
         <a className="label" href={`mailto:${contact.email}`}>{contact.email}</a>
         <span className="label">{contact.city}</span>
         <span className="footer-music">
-          Music: Debussy, Reflets dans l'eau and La Cathédrale engloutie (Marcelle Meyer, 1957 &amp; 1956);
-          Chopin, Prelude Op. 28 No. 24 (Musopen, CC0); Debussy, Clair de lune (Laurens Goedhart).
-          Public-domain recordings via Wikimedia Commons.
+          Music: Satie, Gymnopédie No. 1 (Robin Alciatore, Musopen); Debussy, Clair de lune (Laurens Goedhart)
+          and La fille aux cheveux de lin (Marcelle Meyer, 1956); Schumann, Träumerei (Musopen); Chopin,
+          Nocturne Op. 9 No. 2 (Musopen, CC0). Public-domain recordings via Wikimedia Commons.
         </span>
       </footer>
       {open !== null && <Lightbox idx={open} onNavigate={setOpen} onClose={close} onInquire={inquire} />}

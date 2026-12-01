@@ -10,8 +10,8 @@ export const site = {
   title: ["Emotions,", "told in color"],
   lede: "Paintings of an inner world — thoughts and feelings that were never said out loud, given colour on canvas. By Nhu, a Vietnamese artist working in Bor, Serbia.",
   gate: ["Welcome to", "the studio"],
-  heroImage: "/images/painting-17.jpg",
-  heroAlt: "Birdman — a bird figure in gold blinders and a crown of flowers"
+  heroImage: "/images/painting-12.jpg",
+  heroAlt: "She Blooms — a face hidden behind a crown of coral blossoms"
 };
 
 export const groups = [
@@ -36,12 +36,14 @@ export const bio = [
   "That's why my work moves between styles: surreal faces, poured colour, collage. What stays constant is what I keep returning to — eyes that are covered or multiplied, flowers that grow where they shouldn't, faces that split or hide behind masks, and gold, never as decoration but as something carried."
 ];
 
-// Background music, played in turn — all freely licensed recordings (see footer).
+// Background music: slow, quiet piano, played in turn. All public-domain
+// or CC0 recordings (credited in the footer).
 export const playlist = [
-  { src: "/audio/act-1-home.mp3", piece: "Debussy — Reflets dans l'eau" },
-  { src: "/audio/act-3-dark.mp3", piece: "Debussy — La Cathédrale engloutie" },
-  { src: "/audio/act-4-bloom.mp3", piece: "Debussy — Clair de lune" },
-  { src: "/audio/act-2-noise.mp3", piece: "Chopin — Prelude in D minor, Op. 28 No. 24" }
+  { src: "/audio/1-gymnopedie-1.mp3", piece: "Satie — Gymnopédie No. 1" },
+  { src: "/audio/2-clair-de-lune.mp3", piece: "Debussy — Clair de lune" },
+  { src: "/audio/3-fille-aux-cheveux-de-lin.mp3", piece: "Debussy — La fille aux cheveux de lin" },
+  { src: "/audio/4-traumerei.mp3", piece: "Schumann — Träumerei" },
+  { src: "/audio/5-nocturne-op9-2.mp3", piece: "Chopin — Nocturne in E-flat, Op. 9 No. 2" }
 ];
 
 export const paintings = [
