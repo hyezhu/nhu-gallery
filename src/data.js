@@ -85,11 +85,13 @@ export const paintings = [
   {
     group: "inner", file: "painting-12.jpg", w: 1292, h: 1568, glow: "#2c74bc",
     title: "She Blooms", size: "40 × 50 cm", year: "2020",
+    voice: "/voice/she-blooms.m4a", voiceLength: "0:26",
     note: "A face vanishes into a crown of coral blossoms and bare branches; only the lips remain. Not hiding so much as turning inward — the eyes closed to the outside so that something inside can grow."
   },
   {
     group: "inner", file: "painting-13.jpg", w: 1111, h: 1600, glow: "#d4582a",
     title: "The Other Side", size: "40 × 50 cm", year: "2020",
+    voice: "/voice/the-other-side.m4a", voiceLength: "0:28",
     note: "One face, two selves: warm and open on one side, pale, sharp-eared and guarded on the other, with spheres drifting across a sunset ground. Everyone meets the first side; this painting shows the other — the one who stays quiet."
   },
   // ---- From life
