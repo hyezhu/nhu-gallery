@@ -51,6 +51,7 @@ export const paintings = [
   {
     group: "inner", file: "painting-17.jpg", w: 1350, h: 1650, glow: "#2fc1d0",
     title: "Birdman", size: "45 × 55 cm", year: "2026",
+    voice: "/voice/birdman.m4a", voiceLength: "0:25",
     note: "A bird figure hides behind two raised gold blinders, a crown of bright flowers on its head and a monocle chain looping down; a small butterfly waits on a gold stem. It reads as the portrait of a feeling rather than a creature — the wish to appear adorned and composed while shielding what's underneath. Sculptural gold and saturated colour: the most assured of the recent work."
   },
   {

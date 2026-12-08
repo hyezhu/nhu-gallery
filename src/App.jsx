@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
   paintings, groups, inGroup, bio, playlist, site, N, countWord, metaLine, pad,
   STATUS, priceLabel, inches, cmDims, contact, buying, cv
@@ -151,6 +151,55 @@ function Availability({ p }) {
   );
 }
 
+// Nhu's own spoken curation. One shared player for the whole page: starting
+// one recording stops any other, and the background music dips while she talks.
+const VoiceContext = createContext({ playing: null, toggle: () => {} });
+
+function useVoice() {
+  const el = useRef(null);
+  const [playing, setPlaying] = useState(null); // src of the recording playing
+  const toggle = useCallback((src) => {
+    if (!el.current) {
+      el.current = new Audio();
+      el.current.preload = "none";
+      el.current.addEventListener("ended", () => setPlaying(null));
+    }
+    const a = el.current;
+    if (!a.paused && a.src.endsWith(src)) { a.pause(); setPlaying(null); return; }
+    if (!a.src.endsWith(src)) a.src = src;
+    a.currentTime = 0;
+    setPlaying(src);
+    a.play().catch(() => setPlaying(null));
+  }, []);
+  const stop = useCallback(() => { if (el.current) el.current.pause(); setPlaying(null); }, []);
+  // Stop talking when the tab is hidden
+  useEffect(() => {
+    const onVis = () => { if (document.hidden) stop(); };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, [stop]);
+  return { playing, toggle };
+}
+
+function VoiceButton({ p }) {
+  const { playing, toggle } = useContext(VoiceContext);
+  if (!p.voice) return null;
+  const on = playing === p.voice;
+  return (
+    <button className={"voice-btn" + (on ? " on" : "")} aria-pressed={on}
+      onClick={(e) => { e.stopPropagation(); toggle(p.voice); }}>
+      <span className="voice-icon" aria-hidden="true">
+        {on ? <span className="sound-bars"><i /><i /><i /><i /></span>
+          : <svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" /></svg>}
+      </span>
+      <span className="voice-text">
+        <span className="label">{on ? "Listening — tap to stop" : "Listen to Nhu"}</span>
+        <span className="voice-sub">The artist on this painting · {p.voiceLength}</span>
+      </span>
+    </button>
+  );
+}
+
 function Scene({ p, onOpen, onInquire }) {
   const landscape = p.w > p.h;
   return (
@@ -169,6 +218,7 @@ function Scene({ p, onOpen, onInquire }) {
         <div className="label">No. {pad(p.n)}</div>
         <h3 className="scene-title">{p.title}</h3>
         <p className="scene-verse">{p.note}</p>
+        <VoiceButton p={p} />
         <div className="scene-meta">
           {metaLine(p)} <span className="inches">({inches(p)})</span>
           <Availability p={p} />
@@ -344,6 +394,7 @@ function Lightbox({ idx, onNavigate, onClose, onInquire }) {
         <figcaption>
           <div className="label">No. {pad(p.n)}{p.status === "sold" ? " · Sold" : ""}</div>
           <div className="lightbox-title">{p.title}</div>
+          <VoiceButton p={p} />
           <div className="scene-meta">
             {metaLine(p)} <span className="inches">({inches(p)})</span>
             <Availability p={p} />
@@ -576,7 +627,7 @@ function useScrollMotion(setNight) {
 // into the same element rather than started on a fresh one.
 const VOLUME = 0.55;
 
-function useMusic(on) {
+function useMusic(on, duck) {
   const audio = useRef(null);
   const fade = useRef(null);
   const [track, setTrack] = useState(0);
@@ -609,8 +660,8 @@ function useMusic(on) {
     const el = audio.current;
     const src = playlist[track].src;
     if (!el.src.endsWith(src)) el.src = src;
-    el.play().then(() => ramp(VOLUME)).catch(() => {});
-  }, [on, track]);
+    el.play().then(() => ramp(duck ? VOLUME * 0.12 : VOLUME)).catch(() => {});
+  }, [on, track, duck]);
 
   // Don't keep playing in a tab nobody is looking at
   useEffect(() => {
@@ -640,7 +691,8 @@ export default function App() {
   const [sound, setSound] = useState(false);
 
   useScrollMotion(setNight);
-  const piece = useMusic(sound);
+  const voice = useVoice();
+  const piece = useMusic(sound, voice.playing !== null);
 
   useEffect(() => {
     document.documentElement.classList.toggle("locked", !entered || open !== null);
@@ -662,7 +714,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <VoiceContext.Provider value={voice}>
       <div className="grain" aria-hidden="true" />
       {!entered && <Intro onEnter={enter} />}
       <Nav />
@@ -697,6 +749,6 @@ export default function App() {
         </span>
       </footer>
       {open !== null && <Lightbox idx={open} onNavigate={setOpen} onClose={close} onInquire={inquire} />}
-    </>
+    </VoiceContext.Provider>
   );
 }
