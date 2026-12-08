@@ -377,7 +377,7 @@ function Artist() {
   return (
     <section className="artist reveal" id="artist">
       <div className="artist-portrait" data-p>
-        <img src="/images/artist-portrait.jpg" alt="Portrait of the artist, Nhu" loading="lazy" />
+        <img src="/images/artist-portrait.jpg" alt="Portrait of the artist, Nhu" decoding="async" />
       </div>
       <div className="artist-text">
         <div className="label">The artist</div>
