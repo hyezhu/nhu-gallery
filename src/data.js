@@ -1,6 +1,6 @@
 // Nhu — Paintings. Each work stands on its own with a short curatorial
 // note. Works are shown in three groups, in this order:
-//   inner — surreal and abstract work, the direction Nhu is pursuing
+//   inner — surrealist work, the direction Nhu is pursuing
 //   life  — earlier work painted from observation
 //   sold  — works now in private collections
 // Within each group, newest first. w/h are each file's real pixel size
@@ -8,7 +8,7 @@
 
 export const site = {
   title: ["Emotions,", "told in color"],
-  lede: "Paintings of an inner world — thoughts and feelings that were never said out loud, given colour on canvas. By Nhu, a Vietnamese artist working in Bor, Serbia.",
+  lede: "Surrealist paintings of an inner world — thoughts and feelings that were never said out loud, given colour on canvas. By Nhu, a Vietnamese artist working in Bor, Serbia.",
   gate: ["Welcome to", "the studio"],
   heroImage: "/images/painting-12.jpg",
   heroAlt: "She Blooms — a face hidden behind a crown of coral blossoms"
@@ -17,7 +17,7 @@ export const site = {
 export const groups = [
   {
     id: "inner", label: "The inner world", title: ["Unspoken,", "made visible"],
-    line: "Surreal and abstract work — each canvas a thought or feeling that had no words yet."
+    line: "Surrealist work — each canvas a thought or feeling that had no words yet."
   },
   {
     id: "life", label: "From life", title: ["Where it", "began"],
@@ -33,7 +33,7 @@ export const groups = [
 export const bio = [
   "I'm Nhu, a painter from Vietnam. I've lived in Serbia for the past twelve years and today I work in Bor.",
   "Painting is how I say what I don't say out loud. Each canvas begins as a thought or a feeling that has no words yet, and colour becomes the language I give it. I don't paint what I see — I paint what it feels like inside. Canvas and colour are how I make my inner world visible.",
-  "That's why my work moves between styles: surreal faces, poured colour, collage. What stays constant is what I keep returning to — eyes that are covered or multiplied, flowers that grow where they shouldn't, faces that split or hide behind masks, and gold, never as decoration but as something carried."
+  "My work is surrealist: I take things you recognise — a face, an eye, a flower — and let them do what they can't in real life. Sometimes that means surreal faces, sometimes poured colour or collage. What stays constant is what I keep returning to — eyes that are covered or multiplied, flowers that grow where they shouldn't, faces that split or hide behind masks, and gold, never as decoration but as something carried."
 ];
 
 // Background music: slow, quiet piano, played in turn. All public-domain
@@ -191,6 +191,7 @@ export const cv = {
   facts: [
     ["Born", "Vietnam"],
     ["Lives and works", "Bor, Serbia — in Serbia for the past twelve years"],
+    ["Style", "Symbolic surrealism"],
     ["Medium", "Acrylic on canvas, with gold leaf, relief and collage"]
   ],
   exhibitions: []
