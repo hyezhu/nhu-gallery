@@ -63,6 +63,7 @@ export const paintings = [
   {
     group: "inner", file: "painting-01.jpg", w: 1290, h: 1290, glow: "#c9a14a",
     title: "The Queen", size: "25 × 25 cm", year: "2021",
+    voice: "/voice/the-queen.m4a", voiceLength: "0:23",
     note: "Crowned in textured gold, she lets the gold run down over her blank white eyes. A queen who can no longer see her own kingdom — a thought that is hard to say aloud: the very thing we are crowned for can blind us. An early statement of two motifs that keep returning, gold and eyes that cannot see."
   },
   {
@@ -78,6 +79,7 @@ export const paintings = [
   {
     group: "inner", file: "painting-09.jpg", w: 1144, h: 1582, glow: "#6a6fd0",
     title: "Unspoken", size: "40 × 60 cm", year: "2021",
+    voice: "/voice/unspoken.m4a", voiceLength: "0:32",
     note: "A pale blue head beneath a spiral galaxy. A dark handprint presses over the mouth, holding the words in, while white flowers grow up through the face and over the hand. What was never said finds another way out."
   },
   {
