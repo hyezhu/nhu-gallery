@@ -57,6 +57,7 @@ export const paintings = [
   {
     group: "inner", file: "painting-15.jpg", w: 1080, h: 1500, glow: "#2bd9a8", medium: "Acrylic and collage on canvas",
     title: "ADHD", size: "30 × 40 cm", year: "2026",
+    voice: "/voice/adhd.m4a", voiceLength: "0:26",
     note: "Painted flowers with eyes and smiling faces, magazine cut-outs — a mime with an accordion, a regatta, a reclining figure — and streaks of turquoise dragged across all of it. This is a racing mind seen from the inside: every thought arriving at once, none of them willing to wait."
   },
   {
