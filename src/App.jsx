@@ -57,6 +57,7 @@ function Intro({ onEnter }) {
   }, []);
 
   function enter(withSound, target) {
+    if (withSound) unlockAudio();
     setStage("leaving");
     setTimeout(() => onEnter(withSound, target), target ? 0 : 900);
   }
@@ -152,7 +153,7 @@ function Availability({ p }) {
 }
 
 // Nhu's own spoken curation. One shared player for the whole page: starting
-// one recording stops any other, and the background music dips while she talks.
+// one recording stops any other, and the music plays softly underneath her voice.
 const VoiceContext = createContext({ playing: null, toggle: () => {} });
 
 function useVoice() {
@@ -166,6 +167,7 @@ function useVoice() {
     }
     const a = el.current;
     if (!a.paused && a.src.endsWith(src)) { a.pause(); setPlaying(null); return; }
+    unlockAudio(); // so the music can play softly underneath
     if (!a.src.endsWith(src)) a.src = src;
     a.currentTime = 0;
     setPlaying(src);
@@ -625,57 +627,95 @@ function useScrollMotion(setNight) {
 // One audio element for the whole visit: browsers (iOS especially) only let
 // an element play once a tap has started it, so each next piece is swapped
 // into the same element rather than started on a fresh one.
-const VOLUME = 0.55;
+//
+// The music runs through a small Web Audio mixer (filter -> gain). That lets
+// it sit underneath Nhu's voice: quieter, with its brightness rolled off so it
+// doesn't compete with speech. It also makes fades work on iPhones, where
+// Safari ignores an audio element's volume.
+const VOLUME = 0.55;      // music on its own
+const BED = 0.2;          // music under Nhu's voice (about -14 dB lower)
+const BED_TONE = 1200;    // Hz; softens the piano under speech
+const OPEN_TONE = 20000;  // Hz; no filtering
+
+const mixer = { el: null, ctx: null, gain: null, filter: null };
+if (import.meta.env.DEV) window.__mixer = mixer; // for checking the mix in development
+
+// Call from inside a click: browsers only let audio start after a tap.
+function unlockAudio() {
+  if (!mixer.el) {
+    mixer.el = new Audio();
+    mixer.el.preload = "auto";
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!mixer.ctx && AC) {
+    try {
+      const ctx = new AC();
+      const source = ctx.createMediaElementSource(mixer.el);
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.Q.value = 0.5;
+      filter.frequency.value = OPEN_TONE;
+      const gain = ctx.createGain();
+      gain.gain.value = 0;
+      source.connect(filter).connect(gain).connect(ctx.destination);
+      Object.assign(mixer, { ctx, gain, filter });
+    } catch { /* fall back to the element's own volume */ }
+  }
+  if (mixer.ctx && mixer.ctx.state === "suspended") mixer.ctx.resume();
+  return mixer;
+}
+
+// Smoothly move the music to a volume and tone
+function setMix(level, tone, seconds) {
+  if (mixer.ctx) {
+    const t = mixer.ctx.currentTime;
+    mixer.gain.gain.cancelScheduledValues(t);
+    mixer.gain.gain.setTargetAtTime(level, t, seconds / 3);
+    mixer.filter.frequency.cancelScheduledValues(t);
+    mixer.filter.frequency.setTargetAtTime(tone, t, seconds / 3);
+  } else if (mixer.el) {
+    mixer.el.volume = level;
+  }
+}
 
 function useMusic(on, duck) {
-  const audio = useRef(null);
-  const fade = useRef(null);
   const [track, setTrack] = useState(0);
+  const stopTimer = useRef(null);
+  const audible = on || duck; // the music also plays as a bed under Nhu's voice
 
   useEffect(() => {
-    const ramp = (to, done) => {
-      clearInterval(fade.current);
-      const el = audio.current;
-      fade.current = setInterval(() => {
-        const next = el.volume + Math.sign(to - el.volume) * 0.04;
-        if (Math.abs(to - next) < 0.04) {
-          el.volume = to;
-          clearInterval(fade.current);
-          if (done) done();
-        } else {
-          el.volume = Math.min(1, Math.max(0, next));
-        }
-      }, 50);
-    };
-    if (!on) {
-      if (audio.current) ramp(0, () => audio.current.pause());
+    clearTimeout(stopTimer.current);
+    if (!audible) {
+      if (mixer.el && !mixer.el.paused) {
+        setMix(0, OPEN_TONE, 1.2);
+        stopTimer.current = setTimeout(() => mixer.el.pause(), 1500);
+      }
       return;
     }
-    if (!audio.current) {
-      audio.current = new Audio();
-      audio.current.preload = "auto";
-      audio.current.volume = 0;
-      audio.current.addEventListener("ended", () => setTrack((t) => (t + 1) % playlist.length));
-    }
-    const el = audio.current;
+    const el = unlockAudio().el;
+    if (!el.onended) el.onended = () => setTrack((t) => (t + 1) % playlist.length);
     const src = playlist[track].src;
     if (!el.src.endsWith(src)) el.src = src;
-    el.play().then(() => ramp(duck ? VOLUME * 0.12 : VOLUME)).catch(() => {});
-  }, [on, track, duck]);
+    el.play().then(() => {
+      // Under the voice: quieter and softer. On its own: full and open.
+      if (duck) setMix(BED, BED_TONE, 0.8);
+      else setMix(VOLUME, OPEN_TONE, 1.5);
+    }).catch(() => {});
+  }, [audible, duck, track]);
 
   // Don't keep playing in a tab nobody is looking at
   useEffect(() => {
     const onVis = () => {
-      const el = audio.current;
-      if (!el || !on) return;
+      const el = mixer.el;
+      if (!el || !audible) return;
       if (document.hidden) el.pause();
       else el.play().catch(() => {});
     };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
-  }, [on]);
+  }, [audible]);
 
-  useEffect(() => () => { clearInterval(fade.current); if (audio.current) audio.current.pause(); }, []);
+  useEffect(() => () => { clearTimeout(stopTimer.current); if (mixer.el) mixer.el.pause(); }, []);
   return playlist[track];
 }
 
@@ -724,7 +764,7 @@ export default function App() {
         <span className="hud-bar"><span style={{ transform: `scaleY(${(night || 0) / N})` }} /></span>
         <span className="label">{N}</span>
       </div>
-      <button className={"sound" + (sound ? " on" : "")} onClick={() => setSound(!sound)}
+      <button className={"sound" + (sound ? " on" : "")} onClick={() => { if (!sound) unlockAudio(); setSound(!sound); }}
         aria-pressed={sound} title={piece.piece}>
         <span className="sound-bars" aria-hidden="true"><i /><i /><i /><i /></span>
         <span className="label">Sound {sound ? "on" : "off"}</span>
